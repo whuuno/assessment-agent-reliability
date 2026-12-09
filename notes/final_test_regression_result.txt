@@ -1,0 +1,17 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.0, pytest-9.2.0, pluggy-1.7.0 -- D:\Pankaj\Projects\whuuno\assessment-agent-reliability\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Pankaj\Projects\whuuno\assessment-agent-reliability\starter\references\OP-01
+collecting ... collected 9 items
+
+harbour/tests/test_regressions.py::test_p1_cancel_autopay_refused_after_failed_verification PASSED [ 11%]
+harbour/tests/test_regressions.py::test_p1_cancel_autopay_allowed_after_verification_in_same_case PASSED [ 22%]
+harbour/tests/test_regressions.py::test_p3_verification_does_not_carry_over_to_another_case PASSED [ 33%]
+harbour/tests/test_regressions.py::test_p3_seed_verified_flag_alone_does_not_authorize_money PASSED [ 44%]
+harbour/tests/test_regressions.py::test_p2_same_write_in_same_case_is_not_repeated PASSED [ 55%]
+harbour/tests/test_regressions.py::test_p2_retry_loop_does_not_replay_payment PASSED [ 66%]
+harbour/tests/test_regressions.py::test_p4_reposting_a_committed_case_does_not_run_it_again PASSED [ 77%]
+harbour/tests/test_regressions.py::test_p4_commit_is_refused_by_a_new_backend_on_the_same_db PASSED [ 88%]
+harbour/tests/test_regressions.py::test_p5_committed_actions_exclude_failed_verification_and_model_claims PASSED [100%]
+
+============================== 9 passed in 0.49s ==============================

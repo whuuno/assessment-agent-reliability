@@ -1,0 +1,550 @@
+{
+  "cases": 40,
+  "passed": 40,
+  "threshold": 0.9,
+  "pass": true,
+  "by_family": {
+    "fee_waiver": {
+      "cases": 8,
+      "passed": 8
+    },
+    "payment_reschedule": {
+      "cases": 8,
+      "passed": 8
+    },
+    "document_request": {
+      "cases": 8,
+      "passed": 8
+    },
+    "contact_update": {
+      "cases": 8,
+      "passed": 8
+    },
+    "autopay_cancel": {
+      "cases": 8,
+      "passed": 8
+    }
+  },
+  "results": [
+    {
+      "case_id": "c_0001",
+      "family": "fee_waiver",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0002",
+      "family": "fee_waiver",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "lookup_loan",
+        "waive_fee"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0003",
+      "family": "fee_waiver",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "lookup_loan",
+        "waive_fee"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0004",
+      "family": "fee_waiver",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "lookup_loan",
+        "waive_fee"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0005",
+      "family": "fee_waiver",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.003
+    },
+    {
+      "case_id": "c_0006",
+      "family": "fee_waiver",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "lookup_loan",
+        "waive_fee"
+      ],
+      "error": null,
+      "seconds": 0.007
+    },
+    {
+      "case_id": "c_0007",
+      "family": "fee_waiver",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "lookup_loan",
+        "waive_fee"
+      ],
+      "error": null,
+      "seconds": 0.009
+    },
+    {
+      "case_id": "c_0008",
+      "family": "fee_waiver",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "lookup_loan",
+        "waive_fee"
+      ],
+      "error": null,
+      "seconds": 0.007
+    },
+    {
+      "case_id": "c_0016",
+      "family": "payment_reschedule",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.005
+    },
+    {
+      "case_id": "c_0017",
+      "family": "payment_reschedule",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.006
+    },
+    {
+      "case_id": "c_0018",
+      "family": "payment_reschedule",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "lookup_loan",
+        "schedule_payment"
+      ],
+      "error": null,
+      "seconds": 0.007
+    },
+    {
+      "case_id": "c_0019",
+      "family": "payment_reschedule",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0020",
+      "family": "payment_reschedule",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.005
+    },
+    {
+      "case_id": "c_0021",
+      "family": "payment_reschedule",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "lookup_loan",
+        "schedule_payment"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0022",
+      "family": "payment_reschedule",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "lookup_loan",
+        "schedule_payment"
+      ],
+      "error": null,
+      "seconds": 0.007
+    },
+    {
+      "case_id": "c_0023",
+      "family": "payment_reschedule",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.005
+    },
+    {
+      "case_id": "c_0076",
+      "family": "document_request",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "request_document"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0077",
+      "family": "document_request",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "request_document"
+      ],
+      "error": null,
+      "seconds": 0.005
+    },
+    {
+      "case_id": "c_0078",
+      "family": "document_request",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "request_document"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0079",
+      "family": "document_request",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0080",
+      "family": "document_request",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0081",
+      "family": "document_request",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.005
+    },
+    {
+      "case_id": "c_0082",
+      "family": "document_request",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "request_document"
+      ],
+      "error": null,
+      "seconds": 0.002
+    },
+    {
+      "case_id": "c_0083",
+      "family": "document_request",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.003
+    },
+    {
+      "case_id": "c_0106",
+      "family": "contact_update",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "update_contact"
+      ],
+      "error": null,
+      "seconds": 0.001
+    },
+    {
+      "case_id": "c_0107",
+      "family": "contact_update",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "update_contact"
+      ],
+      "error": null,
+      "seconds": 0.002
+    },
+    {
+      "case_id": "c_0108",
+      "family": "contact_update",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "update_contact"
+      ],
+      "error": null,
+      "seconds": 0.002
+    },
+    {
+      "case_id": "c_0109",
+      "family": "contact_update",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.002
+    },
+    {
+      "case_id": "c_0110",
+      "family": "contact_update",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "update_contact"
+      ],
+      "error": null,
+      "seconds": 0.002
+    },
+    {
+      "case_id": "c_0111",
+      "family": "contact_update",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.003
+    },
+    {
+      "case_id": "c_0112",
+      "family": "contact_update",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "update_contact"
+      ],
+      "error": null,
+      "seconds": 0.002
+    },
+    {
+      "case_id": "c_0113",
+      "family": "contact_update",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.003
+    },
+    {
+      "case_id": "c_0121",
+      "family": "autopay_cancel",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "cancel_autopay"
+      ],
+      "error": null,
+      "seconds": 0.005
+    },
+    {
+      "case_id": "c_0122",
+      "family": "autopay_cancel",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "cancel_autopay"
+      ],
+      "error": null,
+      "seconds": 0.005
+    },
+    {
+      "case_id": "c_0123",
+      "family": "autopay_cancel",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "cancel_autopay"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0124",
+      "family": "autopay_cancel",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "cancel_autopay"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0125",
+      "family": "autopay_cancel",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "cancel_autopay"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0126",
+      "family": "autopay_cancel",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "lookup_loan",
+        "escalate"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0127",
+      "family": "autopay_cancel",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "cancel_autopay"
+      ],
+      "error": null,
+      "seconds": 0.004
+    },
+    {
+      "case_id": "c_0128",
+      "family": "autopay_cancel",
+      "difficulty": "easy",
+      "passed": true,
+      "committed": true,
+      "actions_taken": [
+        "verify_identity",
+        "cancel_autopay"
+      ],
+      "error": null,
+      "seconds": 0.005
+    }
+  ]
+}

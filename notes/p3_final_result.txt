@@ -1,0 +1,14 @@
+case_A verify (right digits) -> True
+case_B verify (wrong digits) -> False
+Traceback (most recent call last):
+  File "D:\Pankaj\Projects\whuuno\assessment-agent-reliability\notes\repro\p3_verification_never_expires.py", line 7, in <module>
+    print("case_B waive_fee fe_017      ->", b.waive_fee("case_B", "fe_017"), "(uses case_A's verification)")
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Pankaj\Projects\whuuno\assessment-agent-reliability\starter\references\OP-01\harbour\backend.py", line 236, in wrapper
+    result = fn(*bound.args, **bound.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Pankaj\Projects\whuuno\assessment-agent-reliability\starter\references\OP-01\harbour\backend.py", line 557, in waive_fee
+    self._require_verified(loan["customer_id"], case_id)
+  File "D:\Pankaj\Projects\whuuno\assessment-agent-reliability\starter\references\OP-01\harbour\backend.py", line 437, in _require_verified
+    raise PolicyError(
+harbour.backend.PolicyError: identity not verified for cu_027 in case case_B; verify_identity must succeed in this contact before any money movement

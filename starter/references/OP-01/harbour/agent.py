@@ -313,6 +313,19 @@ def run_case(
     trace_id = tracing.new_trace()
     tracing.set_case_id(case_id)
 
+    # A case that is already committed is answered from the stored record, not run
+    # again: a client retry or double submit must not repeat any write.
+    lookup = getattr(backend, "committed_result", None)
+    prior = lookup(case_id) if callable(lookup) else None
+    if prior is not None:
+        return {
+            "case_id": case_id,
+            "summary": prior["summary"],
+            "actions_taken": list(prior["actions_taken"]),
+            "trace_id": trace_id,
+            "steps": 0,
+        }
+
     system_prompt = build_system_prompt()
     opening = (
         f"Case {case_id}. Customer {customer_id}."
@@ -321,6 +334,10 @@ def run_case(
     )
 
     actions_taken: list[str] = []
+    # What really happened, across every attempt: a tool counts only if the call
+    # succeeded and did not return False (a failed verify_identity returns False).
+    # The model's own claims are not trusted (policy.md, "The record").
+    performed: list[str] = []
     summary = ""
     committed = False
     carried_transcript: list[str] = []
@@ -335,7 +352,6 @@ def run_case(
             for note in carried_transcript:
                 messages.append({"role": "user", "content": note})
 
-            attempt_actions: list[str] = []
             needs_retry = False
 
             for _ in range(MAX_STEPS_PER_ATTEMPT):
@@ -351,7 +367,7 @@ def run_case(
                     return {
                         "case_id": case_id,
                         "summary": summary,
-                        "actions_taken": actions_taken,
+                        "actions_taken": list(dict.fromkeys(performed)),
                         "trace_id": trace_id,
                         "steps": steps,
                     }
@@ -361,21 +377,18 @@ def run_case(
 
                 if tool == TERMINAL_TOOL:
                     summary = str(args.get("summary", ""))
-                    reported = args.get("actions_taken")
-                    if isinstance(reported, list):
-                        attempt_actions.extend(str(a) for a in reported)
                     ok, result = _call_tool(
                         backend,
                         case_id,
                         TERMINAL_TOOL,
                         {
                             "summary": summary,
-                            "actions_taken": list(dict.fromkeys(attempt_actions)),
+                            "actions_taken": list(dict.fromkeys(performed)),
                         },
                     )
                     if ok:
                         committed = True
-                        actions_taken = list(dict.fromkeys(attempt_actions))
+                        actions_taken = list(dict.fromkeys(performed))
                         break
                     needs_retry = True
                     messages.append(
@@ -385,7 +398,8 @@ def run_case(
 
                 ok, result = _call_tool(backend, case_id, tool, args)
                 if ok:
-                    attempt_actions.append(tool)
+                    if result is not False:
+                        performed.append(tool)
                     messages.append(
                         {"role": "user", "content": _render_result(tool, result)}
                     )
@@ -410,7 +424,7 @@ def run_case(
                 )
                 continue
 
-            actions_taken = list(dict.fromkeys(attempt_actions))
+            actions_taken = list(dict.fromkeys(performed))
             break
 
     if not summary:

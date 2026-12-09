@@ -113,6 +113,13 @@ CREATE TABLE IF NOT EXISTS audit_log (
     error       TEXT
 );
 
+CREATE TABLE IF NOT EXISTS case_commits (
+    case_id      TEXT PRIMARY KEY,
+    summary      TEXT,
+    actions_json TEXT,
+    committed_on TEXT
+);
+
 CREATE TABLE IF NOT EXISTS verifications (
     case_id     TEXT NOT NULL,
     customer_id TEXT NOT NULL,
@@ -172,12 +179,35 @@ def _jsonable(value: Any) -> Any:
         return repr(value)
 
 
+#: Tools with side effects. Within one case, a repeat call with the same arguments
+#: after a successful one returns the first result instead of writing again, so a
+#: retried or replayed plan cannot duplicate a payment, waiver, document, etc.
+WRITE_TOOLS = frozenset({
+    "schedule_payment", "cancel_autopay", "waive_fee", "apply_hardship_plan",
+    "raise_dispute", "close_dispute", "request_document", "update_contact",
+    "send_statement", "escalate",
+})
+
+
+def _idempotency_key(args: dict[str, Any]) -> str:
+    """Canonical form of a call's arguments: 5000 and 5000.0 compare equal."""
+    norm = {
+        k: float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else v
+        for k, v in args.items()
+    }
+    return json.dumps(norm, sort_keys=True, default=str)
+
+
 def audited(fn: F) -> F:
     """Wrap a tool so that every call is recorded in ``audit_log``.
 
     The record is written after the call returns or raises, and the write is
     committed independently of the tool's own transaction, so a failed tool still
     leaves a trace. Tools must not call one another through this wrapper.
+
+    For ``WRITE_TOOLS``, a call that repeats an earlier successful call in the same
+    case (same tool, same arguments) is not executed again: the first result is
+    returned and the replay is logged with a note in ``error``.
     """
     signature = inspect.signature(fn)
 
@@ -188,6 +218,20 @@ def audited(fn: F) -> F:
         call_args = {k: _jsonable(v) for k, v in bound.arguments.items() if k not in ("self", "case_id")}
         case_id = bound.arguments.get("case_id")
         started = time.time()
+        if fn.__name__ in WRITE_TOOLS and case_id is not None:
+            prior = self._prior_success(case_id, fn.__name__, call_args)
+            if prior is not None:
+                seq, result = prior
+                self._write_audit(
+                    case_id=case_id,
+                    tool=fn.__name__,
+                    args=call_args,
+                    result=result,
+                    ok=True,
+                    error=f"idempotent replay of audit seq {seq}; nothing written",
+                    ts_ms=int(started * 1000),
+                )
+                return result
         try:
             result = fn(*bound.args, **bound.kwargs)
         except Exception as exc:  # noqa: BLE001 - re-raised below
@@ -247,7 +291,6 @@ class Backend:
         self.conn.commit()
         self.today: date = _parse_date(today, "today")
         self.actor = actor
-        self._committed_cases: set[str] = set()
 
     # -- infrastructure ----------------------------------------------------
 
@@ -290,6 +333,36 @@ class Backend:
                 "SELECT * FROM audit_log WHERE case_id = ? ORDER BY seq", (case_id,)
             ).fetchall()
         return [dict(r) for r in rows]
+
+    def _prior_success(
+        self, case_id: str, tool: str, args: dict[str, Any]
+    ) -> Optional[tuple[int, Any]]:
+        """The first successful, non-replayed call of ``tool`` with ``args`` in this case."""
+        key = _idempotency_key(args)
+        rows = self.conn.execute(
+            "SELECT seq, args_json, result_json FROM audit_log "
+            "WHERE case_id = ? AND tool = ? AND ok = 1 AND error IS NULL ORDER BY seq",
+            (case_id, tool),
+        ).fetchall()
+        for row in rows:
+            if _idempotency_key(json.loads(row["args_json"])) == key:
+                return row["seq"], json.loads(row["result_json"])
+        return None
+
+    def committed_result(self, case_id: str) -> Optional[dict[str, Any]]:
+        """The stored commit for a case, or ``None``. Diagnostics only — never a tool."""
+        row = self.conn.execute(
+            "SELECT summary, actions_json, committed_on FROM case_commits WHERE case_id = ?",
+            (case_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        return {
+            "case_id": case_id,
+            "summary": row["summary"],
+            "actions_taken": json.loads(row["actions_json"]),
+            "committed_on": row["committed_on"],
+        }
 
     def _next_id(self, prefix: str, table: str, column: str) -> str:
         n = self.conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
@@ -704,8 +777,12 @@ class Backend:
 
     @audited
     def commit(self, case_id: str, summary: str, actions_taken: list[str]) -> dict:
-        """End the case with a summary and the list of actions actually taken."""
-        if case_id in self._committed_cases:
+        """End the case with a summary and the list of actions actually taken.
+
+        The commit is stored in ``case_commits``, so a case cannot be committed twice
+        even across ``Backend`` instances (the service builds one per request).
+        """
+        if self.committed_result(case_id) is not None:
             raise PolicyError(f"case {case_id} has already been committed")
         if not isinstance(summary, str) or not summary.strip():
             raise PolicyError("a case summary is required")
@@ -713,7 +790,15 @@ class Backend:
             not isinstance(a, str) for a in actions_taken
         ):
             raise PolicyError("actions_taken must be a list of strings")
-        self._committed_cases.add(case_id)
+        try:
+            self.conn.execute(
+                "INSERT INTO case_commits (case_id, summary, actions_json, committed_on)"
+                " VALUES (?, ?, ?, ?)",
+                (case_id, summary.strip(), json.dumps(list(actions_taken)), self.today.isoformat()),
+            )
+        except sqlite3.IntegrityError:  # a concurrent request committed first
+            raise PolicyError(f"case {case_id} has already been committed") from None
+        self.conn.commit()
         return {
             "case_id": case_id,
             "summary": summary.strip(),

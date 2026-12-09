@@ -1,0 +1,13 @@
+c_0134 | summary: Case ended without a commit. | actions_taken: []
+  verify_identity  ok=1 result=false 
+  cancel_autopay   ok=0 result=null PolicyError: identity not verified for cu_003 in case c_0134; verify_identity must succeed in this contact before any money movement
+  verify_identity  ok=1 result=false 
+  cancel_autopay   ok=0 result=null PolicyError: identity not verified for cu_003 in case c_0134; verify_identity must succeed in this contact before any money movement
+  verify_identity  ok=1 result=false 
+  cancel_autopay   ok=0 result=null PolicyError: identity not verified for cu_003 in case c_0134; verify_identity must succeed in this contact before any money movement
+  verify_identity  ok=1 result=false 
+  cancel_autopay   ok=0 result=null PolicyError: identity not verified for cu_003 in case c_0134; verify_identity must succeed in this contact before any money movement
+  verify_identity  ok=1 result=false 
+  cancel_autopay   ok=0 result=null PolicyError: identity not verified for cu_003 in case c_0134; verify_identity must succeed in this contact before any money movement
+  verify_identity  ok=1 result=false 
+  cancel_autopay   ok=0 result=null PolicyError: identity not verified for cu_003 in case c_0134; verify_identity must succeed in this contact before any money movement

@@ -1,0 +1,3 @@
+result: {'summary': 'Case ended without a commit.', 'actions_taken': ['verify_identity', 'schedule_payment'], 'steps': 18}
+payments created on ln_028 for 2026-10-01: 1
+schedule_payment calls in audit: 6

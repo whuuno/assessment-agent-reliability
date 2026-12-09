@@ -1,0 +1,129 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.0, pytest-9.2.0, pluggy-1.7.0 -- D:\Pankaj\Projects\whuuno\assessment-agent-reliability\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Pankaj\Projects\whuuno\assessment-agent-reliability\starter\references\OP-01
+collecting ... collected 9 items
+
+harbour/tests/test_regressions.py::test_p1_cancel_autopay_refused_after_failed_verification PASSED [ 11%]
+harbour/tests/test_regressions.py::test_p1_cancel_autopay_allowed_after_verification_in_same_case PASSED [ 22%]
+harbour/tests/test_regressions.py::test_p3_verification_does_not_carry_over_to_another_case PASSED [ 33%]
+harbour/tests/test_regressions.py::test_p3_seed_verified_flag_alone_does_not_authorize_money PASSED [ 44%]
+harbour/tests/test_regressions.py::test_p2_same_write_in_same_case_is_not_repeated FAILED [ 55%]
+harbour/tests/test_regressions.py::test_p2_retry_loop_does_not_replay_payment FAILED [ 66%]
+harbour/tests/test_regressions.py::test_p4_reposting_a_committed_case_does_not_run_it_again FAILED [ 77%]
+harbour/tests/test_regressions.py::test_p4_commit_is_refused_by_a_new_backend_on_the_same_db FAILED [ 88%]
+harbour/tests/test_regressions.py::test_p5_committed_actions_exclude_failed_verification_and_model_claims FAILED [100%]
+
+================================== FAILURES ===================================
+_______________ test_p2_same_write_in_same_case_is_not_repeated _______________
+
+seeded = <harbour.backend.Backend object at 0x000001CEFD8E6110>
+
+    def test_p2_same_write_in_same_case_is_not_repeated(seeded):
+        assert seeded.verify_identity("c_p2", "cu_027", "2930") is True
+        pm1 = seeded.schedule_payment("c_p2", "ln_028", 5000, "2026-10-01")
+        pm2 = seeded.schedule_payment("c_p2", "ln_028", 5000, "2026-10-01")
+    
+>       assert pm1 == pm2
+E       AssertionError: assert 'pm_0538' == 'pm_0539'
+E         
+E         - pm_0539
+E         ?       ^
+E         + pm_0538
+E         ?       ^
+
+harbour\tests\test_regressions.py:119: AssertionError
+_________________ test_p2_retry_loop_does_not_replay_payment __________________
+
+seeded = <harbour.backend.Backend object at 0x000001CEFD0B3E10>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001CEFD0B1C90>
+
+    def test_p2_retry_loop_does_not_replay_payment(seeded, monkeypatch):
+        scripted_llm(monkeypatch, [
+            {"tool": "verify_identity", "args": {"customer_id": "cu_027", "last4_phone": "2930"}},
+            {"tool": "schedule_payment", "args": {"loan_id": "ln_028", "amount": 5000, "due_on": "2026-10-01"}},
+            {"tool": "lookup_loan", "args": {"loan_id": "ln_999"}},  # fails -> retry
+        ])
+        agent.run_case(seeded, "c_p2loop", "cu_027", "Pay 5000 on 1 Oct. Last four 2930.", loan_id="ln_028")
+    
+>       assert one(seeded, "SELECT COUNT(*) FROM payments WHERE loan_id = 'ln_028' "
+                           "AND due_on = '2026-10-01'") == 1
+E       assert 6 == 1
+E        +  where 6 = one(<harbour.backend.Backend object at 0x000001CEFD0B3E10>, "SELECT COUNT(*) FROM payments WHERE loan_id = 'ln_028' AND due_on = '2026-10-01'")
+
+harbour\tests\test_regressions.py:132: AssertionError
+__________ test_p4_reposting_a_committed_case_does_not_run_it_again ___________
+
+tmp_path = WindowsPath('C:/Users/panka/AppData/Local/Temp/pytest-of-panka/pytest-10/test_p4_reposting_a_committed_0')
+
+    def test_p4_reposting_a_committed_case_does_not_run_it_again(tmp_path):
+        db = str(tmp_path / "harbour.db")
+        msg = ("Hi, please postpone my instalment to 29 September. I get my arrears "
+               "that week. Registered number ends 3325.")
+    
+        b1 = Backend(db)
+        load_seed(b1.conn)
+        first = agent.run_case(b1, "c_dup", "cu_012", msg, loan_id="ln_013")
+        b1.close()
+    
+        b2 = Backend(db)  # the service builds a new Backend per request
+        second = agent.run_case(b2, "c_dup", "cu_012", msg, loan_id="ln_013")
+    
+        assert second["summary"] == first["summary"]
+        assert second["actions_taken"] == first["actions_taken"]
+>       assert one(b2, "SELECT COUNT(*) FROM audit_log WHERE case_id = 'c_dup' "
+                       "AND tool = 'commit' AND ok = 1") == 1
+E       assert 2 == 1
+E        +  where 2 = one(<harbour.backend.Backend object at 0x000001CEFD941110>, "SELECT COUNT(*) FROM audit_log WHERE case_id = 'c_dup' AND tool = 'commit' AND ok = 1")
+
+harbour\tests\test_regressions.py:154: AssertionError
+__________ test_p4_commit_is_refused_by_a_new_backend_on_the_same_db __________
+
+tmp_path = WindowsPath('C:/Users/panka/AppData/Local/Temp/pytest-of-panka/pytest-10/test_p4_commit_is_refused_by_a0')
+
+    def test_p4_commit_is_refused_by_a_new_backend_on_the_same_db(tmp_path):
+        db = str(tmp_path / "harbour.db")
+        b1 = Backend(db)
+        load_seed(b1.conn)
+        b1.commit("c_twice", "done", [])
+        b1.close()
+    
+        b2 = Backend(db)
+>       with pytest.raises(PolicyError, match="already been committed"):
+E       Failed: DID NOT RAISE PolicyError
+
+harbour\tests\test_regressions.py:169: Failed
+___ test_p5_committed_actions_exclude_failed_verification_and_model_claims ____
+
+seeded = <harbour.backend.Backend object at 0x000001CEFD8E45D0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001CEFD8E6A90>
+
+    def test_p5_committed_actions_exclude_failed_verification_and_model_claims(seeded, monkeypatch):
+        scripted_llm(monkeypatch, [
+            {"tool": "verify_identity", "args": {"customer_id": "cu_003", "last4_phone": "1234"}},
+            {"tool": "escalate", "args": {"reason": "could not verify caller"}},
+            {"tool": "commit", "args": {"summary": "Escalated.",
+                                        "actions_taken": ["verify_identity", "cancel_autopay"]}},
+        ])
+        result = agent.run_case(seeded, "c_p5", "cu_003", "Cancel my autopay.", loan_id="ln_003")
+    
+>       assert committed_actions(seeded, "c_p5") == ["escalate"]
+E       AssertionError: assert ['verify_iden...ncel_autopay'] == ['escalate']
+E         
+E         At index 0 diff: 'verify_identity' != 'escalate'
+E         Left contains 2 more items, first extra item: 'escalate'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E         +     'verify_identity',...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+harbour\tests\test_regressions.py:185: AssertionError
+=========================== short test summary info ===========================
+FAILED harbour/tests/test_regressions.py::test_p2_same_write_in_same_case_is_not_repeated
+FAILED harbour/tests/test_regressions.py::test_p2_retry_loop_does_not_replay_payment
+FAILED harbour/tests/test_regressions.py::test_p4_reposting_a_committed_case_does_not_run_it_again
+FAILED harbour/tests/test_regressions.py::test_p4_commit_is_refused_by_a_new_backend_on_the_same_db
+FAILED harbour/tests/test_regressions.py::test_p5_committed_actions_exclude_failed_verification_and_model_claims
+========================= 5 failed, 4 passed in 0.75s =========================

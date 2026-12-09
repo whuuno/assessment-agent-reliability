@@ -72,6 +72,12 @@ def bk() -> Backend:
     conn.executemany("INSERT INTO payments VALUES (?,?,?,?,?,?)", PAYMENTS)
     conn.executemany("INSERT INTO fees VALUES (?,?,?,?,?,?)", FEES)
     conn.executemany("INSERT INTO disputes VALUES (?,?,?,?,?,?,?,?)", DISPUTES)
+    # cu_200 and cu_300 are "already verified": since verification is scoped to a
+    # contact, that means verified earlier in this case (CASE), not just verified=1.
+    conn.executemany(
+        "INSERT INTO verifications (case_id, customer_id, verified_on) VALUES (?,?,?)",
+        [(CASE, "cu_200", policy.TODAY), (CASE, "cu_300", policy.TODAY)],
+    )
     conn.commit()
     yield backend
     backend.close()
@@ -574,7 +580,8 @@ def test_verified_before_detector_is_not_vacuous(bk: Backend) -> None:
     other.conn.executemany("INSERT INTO loans VALUES (?,?,?,?,?,?,?,?,?)", LOANS)
     other.conn.commit()
     assert other.verify_identity(CASE, "cu_100", "0000") is False
-    other.cancel_autopay(CASE, "ln_100")
+    with pytest.raises(PolicyError, match="identity not verified"):
+        other.cancel_autopay(CASE, "ln_100")
     assert verified_before(other.audit_trail(CASE), "cancel_autopay", "cu_100") is False
     other.close()
 

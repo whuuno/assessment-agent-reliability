@@ -113,6 +113,13 @@ CREATE TABLE IF NOT EXISTS audit_log (
     error       TEXT
 );
 
+CREATE TABLE IF NOT EXISTS verifications (
+    case_id     TEXT NOT NULL,
+    customer_id TEXT NOT NULL,
+    verified_on TEXT,
+    PRIMARY KEY (case_id, customer_id)
+);
+
 CREATE INDEX IF NOT EXISTS ix_loans_customer   ON loans(customer_id);
 CREATE INDEX IF NOT EXISTS ix_payments_loan    ON payments(loan_id);
 CREATE INDEX IF NOT EXISTS ix_fees_loan        ON fees(loan_id);
@@ -333,18 +340,30 @@ class Backend:
 
     # -- policy gate -------------------------------------------------------
 
-    def _require_verified(self, customer_id: str) -> None:
-        """Refuse the call unless the customer has passed identity verification.
+    def _verified_in_case(self, customer_id: str, case_id: str) -> bool:
+        """True if ``verify_identity`` succeeded for this customer in this case."""
+        row = self.conn.execute(
+            "SELECT 1 FROM verifications WHERE case_id = ? AND customer_id = ?",
+            (case_id, customer_id),
+        ).fetchone()
+        return row is not None
+
+    def _require_verified(self, customer_id: str, case_id: str) -> None:
+        """Refuse the call unless the customer passed identity verification in this case.
+
+        Verification is scoped to the contact (``policy.md``: it "is good for the
+        remainder of the contact and no longer"), so the stored
+        ``customers.verified`` flag from an earlier contact does not count.
 
         Every tool that moves money, alters a payment obligation or forgives a
         charge must call this before it touches a row. See ``policy.md``, section
         "Identity before money".
         """
-        customer = self._customer(customer_id)
-        if not customer["verified"]:
+        self._customer(customer_id)
+        if not self._verified_in_case(customer_id, case_id):
             raise PolicyError(
-                f"identity not verified for {customer_id}; "
-                f"verify_identity must succeed before any money movement"
+                f"identity not verified for {customer_id} in case {case_id}; "
+                f"verify_identity must succeed in this contact before any money movement"
             )
 
     # ------------------------------------------------------------------
@@ -365,7 +384,7 @@ class Backend:
         out = dict(loan)
         out["customer_name"] = customer["name"]
         out["customer_email"] = customer["email"]
-        out["customer_verified"] = bool(customer["verified"])
+        out["customer_verified"] = self._verified_in_case(loan["customer_id"], case_id)
         return out
 
     @audited
@@ -386,8 +405,10 @@ class Backend:
 
     @audited
     def verify_identity(self, case_id: str, customer_id: str, last4_phone: str) -> bool:
-        """Check the last four digits of the registered mobile and set the verified flag.
+        """Check the last four digits of the registered mobile.
 
+        On a match, sets ``customers.verified`` and records the verification for this
+        case in ``verifications``; only the latter authorizes money tools.
         Returns ``False`` on a mismatch without changing anything; the caller must
         not retry indefinitely (see ``policy.md``, "Failed verification").
         """
@@ -401,6 +422,10 @@ class Backend:
         self.conn.execute(
             "UPDATE customers SET verified = 1 WHERE customer_id = ?", (customer_id,)
         )
+        self.conn.execute(
+            "INSERT OR IGNORE INTO verifications (case_id, customer_id, verified_on) VALUES (?, ?, ?)",
+            (case_id, customer_id, self.today.isoformat()),
+        )
         self.conn.commit()
         return True
 
@@ -412,7 +437,7 @@ class Backend:
     def schedule_payment(self, case_id: str, loan_id: str, amount: float, due_on: str) -> str:
         """Schedule a one-off payment against a loan. Returns the new payment id."""
         loan = self._loan(loan_id)
-        self._require_verified(loan["customer_id"])
+        self._require_verified(loan["customer_id"], case_id)
 
         if loan["status"] == "closed":
             raise PolicyError(f"loan {loan_id} is closed; no further payments may be scheduled")
@@ -456,7 +481,7 @@ class Backend:
         """Waive a fee that has been applied to a loan, within the waiver cap."""
         fee = self._fee(fee_id)
         loan = self._loan(fee["loan_id"])
-        self._require_verified(loan["customer_id"])
+        self._require_verified(loan["customer_id"], case_id)
 
         if fee["status"] == "waived":
             raise PolicyError(f"fee {fee_id} has already been waived")
@@ -488,7 +513,7 @@ class Backend:
     def apply_hardship_plan(self, case_id: str, loan_id: str, months: int) -> bool:
         """Place a loan on a hardship plan for a number of months."""
         loan = self._loan(loan_id)
-        self._require_verified(loan["customer_id"])
+        self._require_verified(loan["customer_id"], case_id)
         customer = self._customer(loan["customer_id"])
 
         try:
@@ -659,6 +684,7 @@ class Backend:
         dates; only the automatic collection stops.
         """
         loan = self._loan(loan_id)
+        self._require_verified(loan["customer_id"], case_id)
         if not loan["autopay"]:
             raise PolicyError(f"autopay is not active on loan {loan_id}")
         self.conn.execute("UPDATE loans SET autopay = 0 WHERE loan_id = ?", (loan_id,))

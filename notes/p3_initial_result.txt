@@ -1,0 +1,4 @@
+case_A verify (right digits) -> True
+case_B verify (wrong digits) -> False
+case_B waive_fee fe_017      -> True (uses case_A's verification)
+case_C, no verify at all, schedule_payment on ln_002 (cu_002 pre-verified in seed) -> pm_0538

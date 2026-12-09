@@ -1,0 +1,4 @@
+before: autopay = 1 | cu_003 verified = 0
+verify_identity('1234') -> False
+cancel_autopay        -> True
+after:  autopay = 0
